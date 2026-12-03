@@ -1,0 +1,6 @@
+build/
+sw/build/
+sw/*.elf
+sw/*.bin
+sw/*.asm
+sw/neorv32_imem_image.vhd

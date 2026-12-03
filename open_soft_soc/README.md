@@ -128,6 +128,10 @@ make prog    # configure le FPGA par JTAG
 
 Résultat de compilation : 1051 ALM (3 %), 17 blocs RAM (3 %), contraintes de temps respectées à 50 MHz.
 
+## Niveau à bulle
+
+Voir [niveau_bulle/README.md](niveau_bulle/README.md) : lecture de l'ADXL345 en I2C et affichage sur les LEDs.
+
 ## À tester
 
 - Configuration et fonctionnement sur la carte (`make prog`)
