@@ -14,7 +14,7 @@ int main(void) {
     neorv32_uart0_printf("compteur = %u\n", compteur);
     compteur++;
 #if DELAY_MS > 0
-    neorv32_aux_delay_ms(neorv32_sysinfo_get_clk(), DELAY_MS);
+    neorv32_aux_delay_ms(neorv32_sysinfo_clockspeed(), DELAY_MS);
 #endif
   }
 

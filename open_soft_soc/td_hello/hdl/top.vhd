@@ -14,7 +14,7 @@ entity top is
   port (
     clk_i       : in  std_ulogic;
     rstn_i      : in  std_ulogic; -- reset asynchrone, actif a l'etat bas
-    leds_o      : out std_ulogic_vector(7 downto 0);
+    leds_o      : out std_ulogic_vector(9 downto 0);
     uart0_txd_o : out std_ulogic;
     uart0_rxd_i : in  std_ulogic
   );
@@ -35,7 +35,7 @@ begin
     IMEM_SIZE        => IMEM_SIZE,
     DMEM_EN          => true,
     DMEM_SIZE        => DMEM_SIZE,
-    IO_GPIO_NUM      => 8,
+    IO_GPIO_NUM      => 10,
     IO_CLINT_EN      => true,
     IO_UART0_EN      => true
   )
@@ -47,6 +47,6 @@ begin
     uart0_rxd_i => uart0_rxd_i
   );
 
-  leds_o <= gpio_out(7 downto 0);
+  leds_o <= gpio_out(9 downto 0);
 
 end architecture;

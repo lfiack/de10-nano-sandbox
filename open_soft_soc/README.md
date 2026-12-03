@@ -87,6 +87,8 @@ Projet séparé de l'arborescence NEORV32 : les étudiants ne modifient que ces 
 | `sw/main.c` | programme : message puis compteur sur l'UART et les GPIO |
 | `sw/Makefile` | compilation du programme et génération de l'image mémoire |
 | `Makefile` | compilation et simulation GHDL |
+| `hdl/de10_top.vhd` | top de synthèse pour la DE10-Nano |
+| `quartus/` | projet Quartus généré par script, broches, contraintes de temps |
 
 ```bash
 cd td_hello
@@ -109,8 +111,71 @@ make clean
 - Dans les chronogrammes, le bus de l'UART0 est dans `tb_top / dut / neorv32_inst / io_system / uart0_enabled / uart0_inst`.
 - En mode série, la sortie décodée est aussi écrite dans `build/uart0_rx.log`.
 
+## Synthèse et configuration du FPGA
+
+Quartus 25.1 Lite. Depuis `td_hello/` :
+
+```bash
+make fpga    # compile le programme C puis le FPGA (environ 1 min 30)
+make prog    # configure le FPGA par JTAG
+```
+
+- Pas d'UART sur la carte pour l'instant : le programme est dans la mémoire d'instructions initialisée par le bitstream. **Après une modification du C, refaire `make fpga`.**
+- Les 10 LEDs affichent un compteur binaire, incrémenté toutes les 200 ms (`make -C quartus FPGA_DELAY_MS=500` pour changer). KEY0 fait un reset.
+- `make prog` ne recompile pas. En cas de souci avec le JTAG : `make -C quartus cables`, puis `make -C quartus prog CABLE=... DEVICE=...`.
+- Le projet est recréé à chaque compilation dans `quartus/build/` : les réglages se font dans `quartus/project.tcl`, `quartus/pins.tcl` et `quartus/de10.sdc`, pas dans l'interface de Quartus.
+- Les broches des encodeurs et de l'ADXL345 sont prêtes dans `pins.tcl`, en commentaire.
+
+Résultat de compilation : 1051 ALM (3 %), 17 blocs RAM (3 %), contraintes de temps respectées à 50 MHz.
+
 ## À tester
 
-- Synthèse sur DE10-Nano et bootloader UART
+- Configuration et fonctionnement sur la carte (`make prog`)
+- Bootloader UART
 - Débogage JTAG (sonde externe sur le shield, ou USB-Blaster intégré)
 - Installation sur les machines des étudiants (macOS, Windows)
+
+## Contraintes carte TELECRAN
+
+J2 correspond à GPIO0
+J1 correspond à GPIO1
+
+### Contraintes DE10
+| Nom   | FPGA |
+| :---- |:----:|
+| clk50 | V11  |
+| rst_n | AH17 |
+
+### LEDs
+| Nom  | GPIO  | FPGA |
+| :--- |:-----:| ----:|
+| LED0 | J1:5  | AG28 |
+| LED1 | J1:7  | AE25 |
+| LED2 | J1:9  | AG26 |
+| LED3 | J1:13 | AG25 |
+| LED4 | J1:17 | AG23 |
+| LED5 | J1:21 | AH21 |
+| LED6 | J1:25 | AF22 |
+| LED7 | J1:27 | AG20 |
+| LED8 | J1:33 | AG18 |
+| LED9 | J1:37 | AG15 |
+
+### Encodeurs
+| Nom      | GPIO  | FPGA |
+| :------- |:-----:| ----:|
+| LEFT_PB  | J1:10 | AH27 |
+| LEFT_A   | J1:8  | AF27 |
+| LEFT_B   | J1:6  | AF28 |
+| RIGHT_PB | J2:40 | AA11 |
+| RIGHT_A  | J2:38 | AA26 |
+| RIGHT_B  | J2:39 | AA13 |
+
+### ADXL345
+| Nom  | GPIO  | FPGA |
+| :--- |:-----:| ----:|
+| INT1 | J2:33 | Y18  |
+| INT2 | J2:34 | Y17  |
+| nCS  | J2:32 | W14  |
+| SCL  | J2:37 | Y11  |
+| SDA  | J2:36 | AB26 |
+| SDO  | J2:35 | AB25 |

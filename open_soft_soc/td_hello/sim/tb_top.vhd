@@ -15,7 +15,7 @@ architecture sim of tb_top is
 
   signal clk  : std_ulogic := '0';
   signal rstn : std_ulogic := '0';
-  signal leds : std_ulogic_vector(7 downto 0);
+  signal leds : std_ulogic_vector(9 downto 0);
   signal txd  : std_ulogic;
 
 begin

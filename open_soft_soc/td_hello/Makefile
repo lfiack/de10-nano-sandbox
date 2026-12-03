@@ -27,12 +27,14 @@ RUN_FLAGS = -gBAUD_RATE=$(BAUD) --stop-time=$(STOP_TIME) \
 
 export SIM_MODE BAUD DELAY_MS
 
-.PHONY: help sw elab sim wave clean
+.PHONY: help sw elab sim wave fpga prog clean
 
 help:
 	@echo "make sw     compile le programme C"
 	@echo "make sim    compile et simule"
 	@echo "make wave   idem, avec chronogrammes dans $(BUILD)/wave.ghw"
+	@echo "make fpga   compile le FPGA avec Quartus"
+	@echo "make prog   configure le FPGA par JTAG"
 	@echo "make clean  efface les fichiers generes"
 	@echo "Options : SIM_MODE=$(SIM_MODE) BAUD=$(BAUD) DELAY_MS=$(DELAY_MS) STOP_TIME=$(STOP_TIME)"
 
@@ -54,6 +56,14 @@ sim: elab
 wave: elab
 	cd $(BUILD) && $(GHDL) -r $(GHDL_FLAGS) tb_top $(RUN_FLAGS) --wave=wave.ghw
 
+# Quartus : voir quartus/Makefile
+fpga:
+	$(MAKE) -C quartus
+
+prog:
+	$(MAKE) -C quartus prog
+
 clean:
 	$(MAKE) -C sw clean
+	$(MAKE) -C quartus clean
 	rm -rf $(BUILD)
